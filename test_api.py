@@ -185,9 +185,10 @@ class APITester:
         self.test_request(
             "Test 5 - Erreur: Champ manquant",
             {
-                "age": 45,
+                "age": "25",
                 "gender": "Female",
                 "polyuria": "No",
+                "polydipsia": "No",
                 # "polydipsia" manquant intentionnellement
                 "sudden_weight_loss": "No",
                 "weakness": "Yes",

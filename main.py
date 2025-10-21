@@ -15,6 +15,7 @@ app = FastAPI(
 origins = [
     "http://localhost",
     "http://localhost:5173",
+    "http://localhost:8080",
 ]
 
 app.add_middleware(
@@ -28,7 +29,7 @@ app.add_middleware(
 # Initialisation du modèle (global pour éviter de recharger à chaque requête)
 model = None
 
-@app.get("startup")
+@app.on_event("startup")
 async def startup_event():
     """Charge le modèle au démarrage de l'application"""
     global model
@@ -43,7 +44,7 @@ async def startup_event():
 # Modèle Pydantic pour valider les données d'entrée
 class PatientData(BaseModel):
     """Modèle de données pour un patient"""
-    age: int = Field(..., description="Âge du patient", example=45, ge=0, le=120)
+    age: int = Field(..., description="Âge du patient", example=25, ge=0, le=120)
     gender: str = Field(..., description="Genre du patient", example="Female")
     polyuria: str = Field(..., description="Polyurie (miction excessive)", example="No")
     polydipsia: str = Field(..., description="Polydipsie (soif excessive)", example="Yes")
@@ -59,29 +60,6 @@ class PatientData(BaseModel):
     muscle_stiffness: str = Field(..., description="Raideur musculaire", example="Yes")
     alopecia: str = Field(..., description="Alopécie (perte de cheveux)", example="No")
     obesity: str = Field(..., description="Obésité", example="Yes")
-
-    # class Config:
-    #     json_schema_extra = {
-    #         "example": {
-    #             "age": 25,
-    #             "gender": "Male",
-    #             "polyuria": "No",
-    #             "polydipsia": "No",
-    #             "sudden_weight_loss": "Yes",
-    #             "weakness": "No",
-    #             "polyphagia": "No",
-    #             "genital_thrush": "No",
-    #             "visual_blurring": "Yes",
-    #             "itching": "No",
-    #             "irritability": "No",
-    #             "delayed_healing": "No",
-    #             "partial_paresis": "No",
-    #             "muscle_stiffness": "Yes",
-    #             "alopecia": "No",
-    #             "obesity": "Yes"
-    #         }
-    #     }
-    
 
 
 @app.get("/")
@@ -133,7 +111,7 @@ def predict_diabetes(patient_data: PatientData):
     
     try:
         # Convertir les données Pydantic en dictionnaire
-        patient_dict = patient_data.dict()
+        patient_dict = patient_data.model_dump()  # Remplace .dict() pour Pydantic v2
         
         # Faire la prédiction avec votre classe
         result = model.predict_from_json(patient_dict)
@@ -148,3 +126,10 @@ def predict_diabetes(patient_data: PatientData):
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur interne: {str(e)}")
+
+
+# Pour démarrer l'application avec uvicorn
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.getenv("PORT", 3000))
+    uvicorn.run(app, host="0.0.0.0", port=port)

@@ -14,7 +14,7 @@ app = FastAPI(
 # Initialisation du modèle (global pour éviter de recharger à chaque requête)
 model = None
 
-@app.on_event("startup")
+@app.get("startup")
 async def startup_event():
     """Charge le modèle au démarrage de l'application"""
     global model
@@ -46,27 +46,27 @@ class PatientData(BaseModel):
     alopecia: str = Field(..., description="Alopécie (perte de cheveux)", example="No")
     obesity: str = Field(..., description="Obésité", example="Yes")
 
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "age": 25,
-                "gender": "Male",
-                "polyuria": "No",
-                "polydipsia": "No",
-                "sudden_weight_loss": "Yes",
-                "weakness": "No",
-                "polyphagia": "No",
-                "genital_thrush": "No",
-                "visual_blurring": "Yes",
-                "itching": "No",
-                "irritability": "No",
-                "delayed_healing": "No",
-                "partial_paresis": "No",
-                "muscle_stiffness": "Yes",
-                "alopecia": "No",
-                "obesity": "Yes"
-            }
-        }
+    # class Config:
+    #     json_schema_extra = {
+    #         "example": {
+    #             "age": 25,
+    #             "gender": "Male",
+    #             "polyuria": "No",
+    #             "polydipsia": "No",
+    #             "sudden_weight_loss": "Yes",
+    #             "weakness": "No",
+    #             "polyphagia": "No",
+    #             "genital_thrush": "No",
+    #             "visual_blurring": "Yes",
+    #             "itching": "No",
+    #             "irritability": "No",
+    #             "delayed_healing": "No",
+    #             "partial_paresis": "No",
+    #             "muscle_stiffness": "Yes",
+    #             "alopecia": "No",
+    #             "obesity": "Yes"
+    #         }
+    #     }
     
 
 
